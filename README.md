@@ -29,12 +29,12 @@ The installer detects your OS and architecture, verifies the checksum, installs 
    ```bash
    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
    ```
-2. Run the one-liner above. Enter your Mac password when asked; the defaults include the Homebrew install of ffmpeg, tesseract and leptonica.
-3. Start SynapCores, now and at every login (use this instead of the start command the installer prints):
+2. Run the one-liner above. Enter your Mac password when asked, then press Enter at each prompt: the defaults install ffmpeg, tesseract and leptonica with Homebrew, then start SynapCores (now and at every login) and print your admin password.
+3. Answered n to "Start SynapCores now?" Start it, now and at every login:
    ```bash
    launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.synapcores.gateway.plist
    ```
-4. Show your admin password and API key (give the first start a few seconds):
+4. Show your admin password and API key again (after a manual start, give it a few seconds):
    ```bash
    grep -A9 "FIRST-BOOT CREDENTIALS" ~/.synapcores/logs/gateway.err.log
    ```
