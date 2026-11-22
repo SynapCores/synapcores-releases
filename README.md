@@ -12,7 +12,39 @@ Linux (x86_64, aarch64) and macOS on Apple Silicon. On Windows, run it inside a 
 curl -fsSL https://get.synapcores.com | SYNAPCORES_REF=github-releases sh
 ```
 
-The installer detects your OS and architecture, verifies the checksum, installs the binary and a service (systemd on Linux, launchd on macOS), and downloads the local models. When it finishes it prints your local URL and first-boot login.
+The installer detects your OS and architecture, verifies the checksum, installs the binary, sets up a service (systemd on Linux, a launchd agent on macOS) and downloads the local models. Press Enter at each prompt to accept the defaults. SynapCores prints your admin password the first time it starts; the steps below take you from install to signed in.
+
+### Linux
+
+1. Run the one-liner above. Option 1, the default, sets SynapCores up as a service that starts now and at every boot.
+2. Show your admin password and API key:
+   ```bash
+   sudo journalctl -u synapcores --no-pager | grep -A9 "FIRST-BOOT CREDENTIALS"
+   ```
+3. Open http://localhost:8080, sign in as `admin` and change the password.
+
+### macOS (Apple Silicon)
+
+1. No Homebrew yet? Install it with the official command from [brew.sh](https://brew.sh), then run the "Next steps" commands it prints:
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   ```
+2. Run the one-liner above. Enter your Mac password when asked; the defaults include the Homebrew install of ffmpeg, tesseract and leptonica.
+3. Start SynapCores, now and at every login (use this instead of the start command the installer prints):
+   ```bash
+   launchctl bootstrap "gui/$(id -u)" ~/Library/LaunchAgents/com.synapcores.gateway.plist
+   ```
+4. Show your admin password and API key (give the first start a few seconds):
+   ```bash
+   grep -A9 "FIRST-BOOT CREDENTIALS" ~/.synapcores/logs/gateway.err.log
+   ```
+5. Open http://localhost:8080, sign in as `admin` and change the password.
+
+### Windows (WSL2)
+
+1. In PowerShell as administrator, run `wsl --install -d Ubuntu`. On a first WSL install, restart Windows, then open Ubuntu from the Start menu and create your Linux user.
+2. In the Ubuntu terminal, follow the Linux steps above.
+3. Open http://localhost:8080 in your Windows browser. SynapCores runs while Ubuntu is open and starts again each time you open it.
 
 ### Or with Docker (Linux and macOS)
 
@@ -23,10 +55,10 @@ docker run -d --name synapcores \
   -v synapcores-data:/var/lib/synapcores \
   synapcores/community:latest
 
-docker logs synapcores   # look for the FIRST-BOOT CREDENTIALS block
+docker logs synapcores 2>&1 | grep -A9 "FIRST-BOOT CREDENTIALS"
 ```
 
-The same multi-arch image is mirrored at `ghcr.io/synapcores/community:latest`.
+The second command shows your admin password and API key; then open http://localhost:8080, sign in as `admin` and change the password. The same multi-arch image is mirrored at `ghcr.io/synapcores/community:latest`.
 
 ### Want to look before you install?
 
